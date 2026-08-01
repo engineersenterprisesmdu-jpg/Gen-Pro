@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Diesel Generator Log \u0026 Billing System1111",
+  "description": "Log sheet and billing invoice generator for diesel generator running hours and diesel consumption across sites.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

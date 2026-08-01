@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidUserBackup(data) {
+      return data.userId is string
+        && data.userId.size() <= 128
+        && data.database is map;
+    }
+
+    function isDocOwner() {
+      return isSignedIn() && (
+        (resource == null || !('userId' in resource.data) || resource.data.userId == request.auth.uid) &&
+        (request.resource == null || !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
+      );
+    }
+
+    match /backups/{backupDocId} {
+      allow read, delete: if isOwner(backupDocId) && isValidId(backupDocId);
+      allow create, update: if isOwner(backupDocId) && isValidId(backupDocId)
+        && isValidUserBackup(request.resource.data)
+        && request.resource.data.userId == backupDocId;
+    }
+
+    match /batteries/{batteryId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /vendors/{vendorId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /spareParts/{sparePartId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /serviceRecords/{serviceRecordId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /gensetMovements/{movementId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /siteAssetMovements/{movementId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /accessories/{accessoryId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /gensetSpareParts/{sparePartId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /siteProjects/{projectId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /siteExpenses/{expenseId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /amcContracts/{contractId} {
+      allow read, write: if isDocOwner();
+    }
+
+    match /amcVisitSchedules/{scheduleId} {
+      allow read, write: if isDocOwner();
+    }
+  }
+}
